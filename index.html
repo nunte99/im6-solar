@@ -1,74 +1,139 @@
 <!doctype html>
-<html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>IM6 Solar • Cloud Monitor</title>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>IM6 Solar | Energy Monitor</title>
 <style>
-:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#0b1420;color:#e9f1fa}
-body{margin:0 auto;padding:20px;max-width:980px}h1{font-size:24px;margin:0}small,p{color:#a9bbce}header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:20px}
-form{display:flex;flex-wrap:wrap;gap:10px;margin:15px 0}input,button{padding:12px;border-radius:8px;border:1px solid #3a5163;font:inherit}input{background:#152435;flex:1;min-width:160px}button{background:#68dec0;color:#10251f;font-weight:700;cursor:pointer}button:disabled{opacity:.5}#disconnect{background:#253749;color:#fff}.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tile{padding:16px;background:#142334;border:1px solid #263b50;border-radius:14px}.label{font-size:13px;color:#aabbcc}.num{font-size:clamp(25px,5vw,42px);font-weight:700;letter-spacing:-1px;margin:8px 0;font-variant-numeric:tabular-nums}.unit{font-size:15px;color:#aabbcc}.sub{font-size:12px;color:#aabbcc}.solar{color:#ffd263}.grid{color:#ffa77b}.ev{color:#79b9ff}.home{color:#68dec0}h2{font-size:16px;margin-top:26px}#state{font-weight:bold;color:#ffd263}progress{width:100%;height:10px;accent-color:#68dec0}.energy .num{font-size:25px}footer{margin-top:20px;font-size:12px;color:#aec0d2}
+:root{color-scheme:dark;--bg:#0a1220;--panel:#121e2e;--line:#26364a;--text:#edf4ff;--muted:#9eafc4;--solar:#f9ce6b;--grid:#ffad86;--home:#73dfbc;--ev:#82b8ff;--good:#6ce2b7;--warn:#f9ce6b;--bad:#ff8293;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-variant-numeric:tabular-nums;min-height:100vh}button,input{font:inherit}button:focus-visible,input:focus-visible{outline:2px solid var(--good);outline-offset:3px}
+.wrap{max-width:1080px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px}.brand{display:flex;align-items:center;gap:12px}.mark{display:grid;place-items:center;background:#18342f;color:var(--home);width:44px;height:44px;border-radius:13px;font-size:24px;border:1px solid #31554d}.brand h1{font-size:21px;letter-spacing:-.65px;margin:0;line-height:1.1}.brand small{font-size:11px;color:var(--muted);display:block;margin-top:5px;letter-spacing:.25px}.status{font-size:11px;font-weight:750;white-space:nowrap;display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:20px;padding:7px 10px;color:var(--muted)}.status:before{content:"";width:7px;height:7px;background:currentColor;border-radius:50%}.status[data-tone=good]{color:var(--good);background:#12312a;border-color:#285045}.status[data-tone=warn]{color:var(--warn);background:#342a1d;border-color:#55432b}.status[data-tone=bad]{color:var(--bad);background:#35212c;border-color:#563443}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:17px;min-width:0}.conn{margin-bottom:14px;padding:14px 16px}.conn form{display:flex;gap:8px;margin:0}.conn input{width:0;min-width:0;flex:1;background:#0c1726;border:1px solid #35465a;border-radius:9px;padding:12px;color:var(--text);font-size:16px}.conn button,.smallbtn{background:var(--home);border:0;color:#10291f;font-weight:750;border-radius:9px;padding:11px 15px;cursor:pointer}.conn .secondary,.smallbtn{background:#1c2a3c;color:var(--text);border:1px solid #35465a}.conn button:disabled{opacity:.45;cursor:default}.conn-line{display:flex;gap:10px;align-items:center;justify-content:space-between}.conn-line small{display:block;color:var(--muted);font-size:11px;line-height:1.5;overflow-wrap:anywhere}.conn-line strong{display:block;font-size:13px}.conn .form-note{font-size:11px;color:var(--muted);margin:9px 0 0}.hidden,[hidden]{display:none!important}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}h2{font-size:15px;margin:0;letter-spacing:-.2px}.caption{font-size:11px;color:var(--muted)}.flow-panel{padding:18px}.flow{display:grid;grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr);grid-template-rows:auto 41px auto;gap:0;align-items:stretch;position:relative}.node{border:1px solid var(--line);background:#101b2a;border-radius:13px;padding:13px 12px;min-width:0;position:relative}.node.solar{border-top:2px solid var(--solar)}.node.grid{border-top:2px solid var(--grid)}.node.home{border-bottom:2px solid var(--home)}.node.ev{border-bottom:2px solid var(--ev)}.node .node-label{font-size:11px;color:var(--muted);display:flex;gap:7px;align-items:center;line-height:1.2}.symbol{font-size:17px;line-height:1;display:inline-block}.number{font-size:clamp(22px,5.8vw,37px);font-weight:760;letter-spacing:-1.35px;white-space:nowrap;line-height:1.35;margin-top:6px}.unit{font-size:12px;letter-spacing:0;color:var(--muted);font-weight:600}.node .sub{font-size:11px;color:var(--muted);min-height:14px;line-height:1.35;margin-top:2px}.solar{color:var(--solar)}.grid{color:var(--grid)}.home{color:var(--home)}.ev{color:var(--ev)}
+.node.solar{grid-column:1;grid-row:1}.node.grid{grid-column:3;grid-row:1}.node.home{grid-column:1;grid-row:3}.node.ev{grid-column:3;grid-row:3}
+.wire{grid-row:2;display:flex;justify-content:center;position:relative;align-items:center;min-width:0;color:#35475d}.wire:before{content:"";position:absolute;top:50%;height:2px;background:#394c61;width:100%}.wire.left{grid-column:1}.wire.right{grid-column:3}.wire.left:before{left:50%;width:50%}.wire.right:before{right:50%;width:50%}.vert{height:100%;width:2px;background:#394c61;position:absolute;left:50%}.vert i{position:absolute;width:7px;height:7px;left:-2.5px;background:currentColor;border-radius:50%;opacity:0}.vert[data-active=true] i{opacity:1;animation:travel 1.7s linear infinite}.vert.top{height:50%;top:0}.vert.bottom{height:50%;bottom:0}.vert.top i{top:0}.vert.bottom i{top:0}.vert[data-dir=up] i{animation-direction:reverse}.vert[data-active=true] i{box-shadow:0 0 8px currentColor}.bus{grid-column:2;grid-row:2;display:grid;place-items:center;position:relative}.bus:before{content:"";position:absolute;width:100%;height:2px;background:#394c61}.bus span{width:27px;height:27px;z-index:1;border:1px solid #3b5a5a;background:#172e31;border-radius:9px;color:var(--home);display:grid;place-items:center;font-size:16px}@keyframes travel{from{top:0}to{top:calc(100% - 7px)}}@media(prefers-reduced-motion:reduce){.vert[data-active=true] i{animation:none;top:50%}}
+.summary{display:flex;align-items:center;justify-content:space-between;padding-top:13px;margin-top:14px;border-top:1px solid var(--line);gap:12px}.zero{font-size:12px;font-weight:750;color:var(--muted)}.zero[data-tone=good]{color:var(--good)}.zero[data-tone=warn]{color:var(--warn)}.summary small{color:var(--muted);font-size:11px;text-align:right;line-height:1.4}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}.gauge-card{padding:14px 10px;text-align:center}.gauge-card .label{font-size:11px;color:var(--muted);min-height:28px;display:flex;align-items:center;justify-content:center;line-height:1.3}.ring{--pct:0%;--accent:var(--home);width:clamp(68px,19vw,100px);aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--accent) var(--pct),#2a3b50 0);margin:10px auto;display:grid;place-items:center;position:relative}.ring:before{content:"";position:absolute;inset:8px;background:var(--panel);border-radius:50%}.ring-value{position:relative;font-size:clamp(16px,4.9vw,24px);font-weight:760;letter-spacing:-.7px}.gauge-card .detail{color:var(--muted);font-size:10px;min-height:14px;white-space:nowrap}.temp-value{font-size:clamp(22px,5.6vw,32px);font-weight:760;margin:25px 0 15px;letter-spacing:-.9px}.temp-sub{color:var(--muted);font-size:10px}
+.trend{margin-top:12px}.segments{display:flex;background:#0c1726;border:1px solid #304258;padding:3px;border-radius:9px;gap:3px}.segments button{border:0;background:transparent;color:var(--muted);font-size:11px;border-radius:6px;padding:7px 10px;cursor:pointer;font-weight:700}.segments button[aria-pressed=true]{background:#294153;color:var(--text)}canvas{width:100%;height:220px;display:block}.legend{display:flex;flex-wrap:wrap;gap:11px;color:var(--muted);font-size:11px;margin:8px 0}.legend span{display:flex;gap:5px;align-items:center}.legend i{height:7px;width:7px;border-radius:50%;background:currentColor}.energy{margin-top:12px}.energy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}.energy-cell{background:#101b2a;padding:13px 12px}.energy-cell .label{font-size:11px;color:var(--muted)}.energy-cell .number{font-size:clamp(20px,5vw,27px);letter-spacing:-.8px}.energy-cell:last-child{grid-column:1/-1}.diag{margin-top:12px}.diag summary{cursor:pointer;font-weight:650;font-size:13px;display:flex;justify-content:space-between;list-style:none}.diag summary:after{content:"+";color:var(--muted)}.diag[open] summary:after{content:"−"}.diag-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 15px;padding-top:10px}.diag-grid div{padding:10px 0;border-top:1px solid var(--line);min-width:0;font-size:11px;color:var(--muted)}.diag-grid strong{display:block;color:var(--text);font-size:13px;margin-top:4px;overflow-wrap:anywhere}footer{font-size:11px;line-height:1.6;color:var(--muted);padding:18px 4px 0}
+@media(min-width:740px){.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:14px;align-items:start}.metrics{grid-column:1;grid-row:2}.trend{grid-column:2;grid-row:1/3;margin:0}.energy{grid-column:1/3;margin:0}.energy-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.energy-cell:last-child{grid-column:auto}.diag{grid-column:1/3;margin:0}.flow .node{padding:18px 15px}.brand h1{font-size:26px}canvas{height:350px}}
+@media(max-width:360px){.wrap{padding-left:10px;padding-right:10px}.flow-panel{padding:12px}.node{padding:10px 8px}.metrics{gap:6px}.gauge-card{padding:10px 5px}.brand h1{font-size:18px}.mark{width:36px;height:36px}.status{padding:6px;font-size:10px}}
 </style>
-<header><div><h1>IM6 SOLAR SURPLUS</h1><small>Remote monitor · READ ONLY · 9.9A / Dashboard fix 1</small></div><span id="state">DISCONNECTED</span></header>
-<form id="form" autocomplete="off"><input id="pw" type="password" placeholder="MQTT password (im6_viewer)" aria-label="Viewer password" required><button id="connect">Connect</button><button id="disconnect" type="button" disabled>Disconnect</button></form>
-<p id="message">กรอกรหัส MQTT ของ im6_viewer เท่านั้น ข้อมูลจะไม่ถูกบันทึกลงเครื่อง</p>
-<main id="main"></main>
-<footer>Grid + = Import, − = Export; near zero ±50 W เป็นเพียงค่าขณะวัด ไม่ใช่หลักฐานรับรอง Zero Export • พลังงานสะสมตั้งแต่เปิดเครื่องและไม่นับช่วงข้อมูลขาด • ไม่มีคำสั่งควบคุม EV</footer>
+</head>
+<body><div class="wrap">
+<header><div class="brand"><div class="mark" aria-hidden="true">ϟ</div><div><h1>IM6 Solar</h1><small>Solar Surplus · Cloud monitor 9.9B</small></div></div><div class="status" id="state" data-tone="warn" role="status">OFFLINE</div></header>
+<section class="panel conn" aria-label="MQTT connection">
+<form id="form" autocomplete="off"><input id="pw" type="password" aria-label="MQTT viewer password" placeholder="รหัสผ่าน MQTT Viewer" required><button id="connect">Connect</button></form>
+<div id="connLive" class="conn-line" hidden><div><strong id="connTitle">Cloud connection</strong><small id="message">—</small></div><button id="disconnect" class="secondary" type="button">Disconnect</button></div>
+<p class="form-note" id="note">im6_viewer · อ่านอย่างเดียว · รหัสผ่านไม่บันทึกลงเครื่อง</p>
+</section>
+<main class="layout">
+<section class="panel flow-panel"><div class="sectionhead"><h2>Energy flow</h2><span class="caption" id="updated">รอข้อมูลสด</span></div>
+<div class="flow">
+<div class="node solar"><div class="node-label"><span class="symbol solar">☀</span> Solar AC</div><div class="number"><span id="solar_w">—</span> <span class="unit">W</span></div><div class="sub" id="solarSub">PV DC —</div></div>
+<div class="node grid"><div class="node-label"><span class="symbol grid">↔</span> Grid / CT A</div><div class="number"><span id="grid_w">—</span> <span class="unit">W</span></div><div class="sub" id="gridSub">—</div></div>
+<div class="wire left"><span class="vert top solar" id="solarLine"><i></i></span><span class="vert bottom home" id="homeLine"><i></i></span></div><div class="bus"><span>ϟ</span></div><div class="wire right"><span class="vert top grid" id="gridLine"><i></i></span><span class="vert bottom ev" id="evLine"><i></i></span></div>
+<div class="node home"><div class="node-label"><span class="symbol home">⌂</span> Home load</div><div class="number"><span id="home_w">—</span> <span class="unit">W</span></div><div class="sub" id="homeSub">Qualified estimate</div></div>
+<div class="node ev"><div class="node-label"><span class="symbol ev">▣</span> EV / CT B</div><div class="number"><span id="ev_w">—</span> <span class="unit">W</span></div><div class="sub" id="evSub">—</div></div>
+</div><div class="summary"><span class="zero" id="zero">Grid · —</span><small id="balance">Power balance —</small></div></section>
+<section class="metrics" aria-label="Gauges">
+<div class="panel gauge-card"><div class="label">Grid current<br>100 A meter</div><div class="ring" id="currentRing" style="--accent:var(--grid)"><span class="ring-value" id="grid_a">—</span></div><div class="detail" id="currentDetail">— A</div></div>
+<div class="panel gauge-card"><div class="label">Solar share<br>of supply</div><div class="ring" id="shareRing" style="--accent:var(--solar)"><span class="ring-value" id="share">—</span></div><div class="detail">Solar / Total in</div></div>
+<div class="panel gauge-card"><div class="label">Shelly<br>Temperature</div><div class="temp-value"><span id="shelly_c">—</span><span class="unit"> °C</span></div><div class="temp-sub" id="voltage">Grid — V</div></div>
+</section>
+<section class="panel trend"><div class="sectionhead"><div><h2>Live power</h2><span class="caption">ข้อมูลสะสมขณะเปิดหน้านี้</span></div><div class="segments" aria-label="Chart period"><button id="p15" type="button" aria-pressed="true">15m</button><button id="p60" type="button" aria-pressed="false">1h</button></div></div><div class="legend"><span><i class="solar"></i>Solar</span><span><i class="grid"></i>Grid</span><span><i class="home"></i>Home</span><span><i class="ev"></i>EV</span></div><canvas id="chart" role="img" aria-label="Live power history in watts"></canvas><div class="caption" id="chartNote">ยังไม่มีข้อมูล · Grid ลบ = Export</div></section>
+<section class="panel energy"><div class="sectionhead"><h2>Energy</h2><span class="caption">Since ESP32 boot · kWh</span></div><div class="energy-grid" id="energy"></div></section>
+<details class="panel diag"><summary>System diagnostics</summary><div class="diag-grid"><div>Firmware<strong id="fw">—</strong></div><div>Uptime*<strong id="uptime">—</strong></div><div>Source<strong id="source">—</strong></div><div>Pairs / attempts<strong id="pairs">—</strong></div><div>Data age<strong id="age">—</strong></div><div>Reset reason<strong id="reset">—</strong></div><div>Clock steps<strong id="clock">—</strong></div><div>Cloud reconnects<strong id="reconnects">0</strong></div></div><p class="caption">*uptime_ms เป็นตัวนับ 32-bit อาจวนรอบหลัง ~49.7 วัน</p></details>
+</main><footer>READ ONLY · Grid บวก = Import, ลบ = Export · Near Zero คือ |Grid| ≤ 50 W เฉพาะขณะวัด ไม่ใช่การรับรอง Zero Export · kWh ตั้งแต่บูตและไม่นับช่วงข้อมูลขาด · Cloud ไม่เก็บประวัติ กราฟอยู่ใน RAM ของหน้านี้เท่านั้น</footer>
+</div>
 <script>
 "use strict";
-const $=id=>document.getElementById(id), enc=new TextEncoder(),dec=new TextDecoder();
-const topics=["im6/solar/status","im6/solar/telemetry"], uri="wss://le6161ed.aka.us-east-1.emqxsl.com:8084/mqtt";
-const cards=[["☀ Solar AC","solar_w","W","solar"],["↔ Grid / CT A","grid_w","W","grid"],["⌂ Home (qualified)","home_w","W","home"],["▣ EV / CT B","ev_w","W","ev"],["Shelly temperature","shelly_c","°C",""],["Grid current / 100 A","grid_a","A","grid"]];
-const energy=[["Solar AC","solar_kwh","kWh","solar"],["Grid import","import_kwh","kWh","grid"],["Grid export","export_kwh","kWh","home"],["EV AC","ev_kwh","kWh","ev"]];
-function tiles(list){return list.map(([label,k,u,c])=>'<article class="tile"><div class="label">'+label+'</div><div class="num '+c+'"><span id="'+k+'">—</span> <span class="unit">'+u+'</span></div>'+(k==="grid_a"?'<progress id="gauge" max="100" value="0"></progress>':'')+'</article>').join("")}
-$("main").innerHTML='<section class="tiles">'+tiles(cards)+'</section><h2>Energy · since boot</h2><section class="tiles energy">'+tiles(energy)+'</section><p id="details">รอข้อมูล</p>';
-const word=s=>{let a=enc.encode(s);if(a.length>65535)throw Error("Too long");return [a.length>>8,a.length&255,...a]};
-function packet(type,body){let n=body.length,r=[];do{let d=n%128;n=Math.floor(n/128);r.push(d|(n?128:0))}while(n);return new Uint8Array([type,...r,...body])}
-function connectPacket(id,pw){return packet(16,[...word("MQTT"),4,194,0,30,...word(id),...word("im6_viewer"),...word(pw)])}
-function subscribePacket(){return packet(130,[0,1,...word(topics[0]),0,...word(topics[1]),0])}
-let ws=null,buffer=new Uint8Array(),tele=null,online=false,ready=false,ping=0,deadline=0,stage="idle";
+const $=id=>document.getElementById(id),enc=new TextEncoder(),dec=new TextDecoder(),topics=["im6/solar/status","im6/solar/telemetry"],uri="wss://le6161ed.aka.us-east-1.emqxsl.com:8084/mqtt";
+const channels=[["solar_w","#f9ce6b"],["grid_w","#ffad86"],["home_w","#73dfbc"],["ev_w","#82b8ff"]];
+const energy=[["Solar AC","solar_kwh","solar","solar_covered_s"],["Grid import","import_kwh","grid","grid_covered_s"],["Grid export","export_kwh","home","grid_covered_s"],["EV AC","ev_kwh","ev","ev_covered_s"],["Home qualified","home_kwh","home","home_covered_s"]];
+$("energy").innerHTML=energy.map(([title,key,color,cover])=>'<div class="energy-cell"><div class="label">'+title+'</div><div class="number '+color+'"><span id="'+key+'">—</span> <span class="unit">kWh</span></div><div id="'+key+'_coverage" class="caption">—</div></div>').join("");
+let ws=null,buffer=new Uint8Array(),tele=null,online=null,ready=false,pingTimer=0,deadline=0,retryTimer=0,secret="",active=false,phase="idle",retryMs=2000,reconnects=0,lastRx=0,lastPing=0,history=[],range=900,lastLogged=0;
+const finite=Number.isFinite,nowS=()=>Date.now()/1000,fmt=(n,d=0)=>finite(n)?n.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d}):"—";
+const set=(id,v)=>{$(id).textContent=v},timerClear=()=>{clearTimeout(deadline);clearTimeout(retryTimer);clearInterval(pingTimer);deadline=retryTimer=pingTimer=0};
+function current(){let age=tele&&finite(tele.sent_at)?nowS()-tele.sent_at:Infinity;return ready&&online===true&&tele&&age>=-5&&age<30?tele:null}
+function instant(v){return v&&v.sample_valid===true&&["LIVE","CT_ONLY"].includes(v.source)&&finite(v.age_ms)&&v.age_ms>=0&&v.age_ms+1000*Math.max(0,nowS()-v.sent_at)<30000?v:null}
+function value(v,key){return v&&finite(v[key])?v[key]:null}
+function ring(id,pct){$(id).style.setProperty("--pct",finite(pct)?Math.max(0,Math.min(100,pct))+"%":"0%")}
+function line(id,enabled,dir="down"){let e=$(id);e.dataset.active=String(Boolean(enabled));e.dataset.dir=dir}
+function status(t,tone){set("state",t);$("state").dataset.tone=tone}
+function connectionUI(){ $("form").hidden=active;$("connLive").hidden=!active;$("note").hidden=active;set("connTitle",ready?"MQTT · Connected":phase==="retry"?"Reconnecting…":"Connecting…");set("reconnects",String(reconnects))}
 function draw(){
- let good=ready&&online&&tele&&Number.isFinite(tele.sent_at)&&Math.abs(Date.now()/1000-tele.sent_at)<30;
- for(const [,k] of cards){let n=good&&tele.sample_valid?tele[k]:null;$(k).textContent=Number.isFinite(n)?n.toLocaleString("en-US",{maximumFractionDigits:k==="grid_a"||k==="shelly_c"?1:0}):"—"}
- for(const [,k] of energy){let n=good?tele[k]:null;$(k).textContent=Number.isFinite(n)?n.toFixed(3):"—"}
- $("gauge").value=good&&tele.sample_valid&&Number.isFinite(tele.grid_a)?Math.abs(tele.grid_a):0;
- $("state").textContent=!ready?"DISCONNECTED":!online?"DEVICE OFFLINE":!good?"WAIT / STALE":tele.source;
- $("details").textContent=good?"Updated "+new Date(tele.sent_at*1000).toLocaleString()+" · Pairs "+tele.pair_ok+"/"+tele.attempts+" · Near zero: "+(tele.near_zero_50w===true?"YES":tele.near_zero_50w===false?"NO":"—")+" · Reset "+tele.reset_reason:"รอข้อมูลสดจาก ESP32";
+ const v=current(),f=instant(v),paired=f&&f.source==="LIVE";
+ const solar=paired?value(f,"solar_w"):null,grid=value(f,"grid_w"),home=paired?value(f,"home_w"):null,ev=value(f,"ev_w"),dc=paired?value(f,"pv_dc_w"):null,amps=value(f,"grid_a"),temp=value(f,"shelly_c"),volt=value(f,"grid_v");
+ if(!ready)status(active?(phase==="retry"?"RECONNECT":"CONNECTING"):"OFFLINE",active?"warn":"bad");
+ else if(online===false)status("DEVICE OFFLINE","bad");else if(!v)status("WAIT / STALE","warn");else if(!f)status(v.source==="WAIT"?"WAIT":"STALE","warn");else status(f.source,f.source==="LIVE"?"good":"warn");
+ const age=v?Math.max(0,nowS()-v.sent_at):null;
+ set("updated",finite(age)?fmt(age)+"s ago":"รอข้อมูลสด");
+ for(const [key,n] of Object.entries({solar_w:solar,grid_w:grid,home_w:home,ev_w:ev}))set(key,fmt(n));
+ set("solarSub","PV DC "+fmt(dc)+" W");set("gridSub",finite(grid)?(grid<0?"Export":grid>0?"Import":"Balanced"):"—");set("homeSub",finite(home)?"Qualified estimate":"Unavailable");set("evSub",finite(ev)?(ev>100?"Load detected":"Low load"):"—");
+ const near=finite(grid)&&Math.abs(grid)<=50;
+ set("zero",finite(grid)?(near?"● NEAR ZERO ±50 W":grid>0?"● GRID IMPORT":"● GRID EXPORT"):"Grid · —");$("zero").dataset.tone=finite(grid)?(near?"good":"warn"):"";
+ const delta=[solar,grid,home,ev].every(finite)?solar+grid-home-ev:null;
+ set("balance",finite(delta)?"Power balance "+(delta>=0?"+":"")+fmt(delta)+" W":"Power balance —");
+ line("solarLine",finite(solar)&&solar>0);line("gridLine",finite(grid)&&grid!==0,grid<0?"up":"down");line("homeLine",finite(home)&&home>0);line("evLine",finite(ev)&&ev>0);
+ const load=finite(amps)?Math.abs(amps):null;ring("currentRing",load);set("grid_a",finite(load)?fmt(load,1)+"%":"—");set("currentDetail",fmt(load,1)+" A / 100 A");
+ const denom=finite(solar)&&finite(grid)&&solar>=0?solar+Math.max(0,grid):0,share=denom>0?100*solar/denom:null;ring("shareRing",share);set("share",finite(share)?fmt(share)+"%":"—");
+ set("shelly_c",fmt(temp,1));set("voltage","Grid "+fmt(volt,0)+" V");
+ for(const [,key,,cover] of energy){let n=value(v,key),s=value(v,cover);set(key,fmt(n,3));set(key+"_coverage",finite(s)?fmt(s/3600,2)+" h covered":"—")}
+ set("fw",v&&typeof v.fw==="string"?v.fw:"—");let seconds=value(v,"uptime_ms");set("uptime",finite(seconds)?Math.floor(seconds/3600000)+"h "+Math.floor(seconds/60000)%60+"m":"—");set("source",v&&typeof v.source==="string"?v.source:"—");set("pairs",v&&finite(v.pair_ok)&&finite(v.attempts)?v.pair_ok+" / "+v.attempts:"—");set("age",finite(age)?fmt(age,0)+" s since publish":"—");set("reset",fmt(value(v,"reset_reason")));set("clock",fmt(value(v,"clock_steps")));
 }
-function close(reason){
- clearInterval(ping);clearTimeout(deadline);let old=ws;ws=null;if(old)old.close();
- ready=false;online=false;tele=null;stage="idle";buffer=new Uint8Array();$("connect").disabled=false;$("disconnect").disabled=true;$("message").textContent=reason;draw();
+function logSample(){const v=current();if(!v||v.sent_at<=lastLogged)return;const f=instant(v);let row={t:v.sent_at};for(const [key] of channels)row[key]=f&&(f.source==="LIVE"||key==="grid_w"||key==="ev_w")?value(f,key):null;history.push(row);lastLogged=v.sent_at;history=history.filter(r=>r.t>=nowS()-3600);if(history.length>400)history=history.slice(-400)}
+function plot(){
+ const c=$("chart"),r=c.getBoundingClientRect(),w=Math.round(r.width),h=Math.round(r.height);if(w<20||h<20)return;const d=Math.min(devicePixelRatio||1,2);if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const ctx=c.getContext("2d");ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
+ const end=nowS(),start=end-range,rows=history.filter(x=>x.t>=start&&x.t<=end+5),vals=rows.flatMap(r=>channels.map(([k])=>r[k]).filter(finite)),maxVal=Math.max(100,...vals),minVal=Math.min(0,...vals);let step=Math.pow(10,Math.floor(Math.log10((maxVal-minVal)/4)));step*=((maxVal-minVal)/4/step>5?10:(maxVal-minVal)/4/step>2?5:(maxVal-minVal)/4/step>1?2:1);let hi=Math.ceil(maxVal/step)*step,lo=Math.floor(minVal/step)*step;if(hi===lo)hi+=step;const p={l:46,t:12,r:12,b:27},cw=w-p.l-p.r,ch=h-p.t-p.b,x=t=>p.l+(t-start)/range*cw,y=n=>p.t+(hi-n)/(hi-lo)*ch;
+ ctx.font="10px system-ui";ctx.fillStyle="#9eafc4";ctx.textAlign="right";ctx.lineWidth=1;
+ for(let n=lo;n<=hi+step/10;n+=step){let yy=y(n);ctx.strokeStyle=n===0?"#627386":"#26364a";ctx.beginPath();ctx.moveTo(p.l,yy);ctx.lineTo(w-p.r,yy);ctx.stroke();ctx.fillText(Math.abs(n)>=1000?(n/1000).toFixed(1)+"k":String(Math.round(n)),p.l-6,yy+3)}
+ ctx.textAlign="center";for(let j=0;j<=3;j++){let t=start+range*j/3;ctx.fillText(j===3?"Now":new Date(t*1000).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Bangkok"}),x(t),h-8)}
+ ctx.save();ctx.beginPath();ctx.rect(p.l,p.t,cw,ch);ctx.clip();
+ for(const [key,color] of channels){ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=1.8;ctx.beginPath();let prev=null;for(const row of rows){const n=row[key];if(!finite(n)){prev=null;continue}if(prev&&row.t-prev.t<=25)ctx.lineTo(x(row.t),y(n));else ctx.moveTo(x(row.t),y(n));prev=row}ctx.stroke();for(const row of rows){if(finite(row[key])){ctx.beginPath();ctx.arc(x(row.t),y(row[key]),1.7,0,Math.PI*2);ctx.fill()}}}
+ ctx.restore();if(!vals.length){ctx.fillStyle="#9eafc4";ctx.textAlign="center";ctx.font="13px system-ui";ctx.fillText("รอข้อมูลสด",p.l+cw/2,p.t+ch/2)}set("chartNote",rows.length+" samples · W · Bangkok time · ข้อมูลขาดจะไม่ลากเส้นเชื่อม");
 }
-function send(a){if(ws&&ws.readyState===1)ws.send(a)}
+const word=s=>{const a=enc.encode(s);if(a.length>65535)throw Error("too long");return [a.length>>8,a.length&255,...a]};
+function packet(type,body){let n=body.length,r=[];do{let d=n%128;n=Math.floor(n/128);r.push(d|(n?128:0))}while(n);return new Uint8Array([type,...r,...body])}
+function connectPacket(id,pw){return packet(0x10,[...word("MQTT"),4,194,0,30,...word(id),...word("im6_viewer"),...word(pw)])}
+function subscribePacket(){return packet(0x82,[0,1,...word(topics[0]),0,...word(topics[1]),0])}
+function send(bytes){if(ws&&ws.readyState===1){try{ws.send(bytes);return true}catch{}}return false}
+function stopSocket(){timerClear();let old=ws;ws=null;if(old){try{old.close()}catch{}}ready=false;online=null;tele=null;buffer=new Uint8Array();lastPing=0}
+function fail(reason,terminal=false){
+ if(!active)return;stopSocket();if(terminal){active=false;secret="";phase="idle";set("note",reason+" · กรอกรหัสใหม่");connectionUI();draw();return}
+ phase="retry";const delay=retryMs;retryMs=Math.min(retryMs*2,60000);set("message",reason+" · retry "+delay/1000+"s");connectionUI();draw();retryTimer=setTimeout(()=>{if(active)openSocket(true)},delay);
+}
+function disconnect(){send(packet(0xe0,[]));active=false;secret="";stopSocket();phase="idle";history=[];lastLogged=0;connectionUI();set("note","Disconnected · กรอกรหัสเพื่อเชื่อมต่อใหม่");draw();plot()}
 function receive(type,b){
- if(type===0x20){if(b.length!==2||b[1]!==0){close("MQTT login rejected: "+b[1]);return}stage="SUBACK";$("message").textContent="MQTT authenticated • waiting for subscription";send(subscribePacket());return}
- if(type===0x90){if(b.length!==4||b[0]!==0||b[1]!==1||b[2]!==0||b[3]!==0){close("Subscribe denied — check viewer authorization");return}clearTimeout(deadline);ready=true;stage="online";$("message").textContent="Connected • subscribed to two topics";draw();return}
- if(type===0xD0)return;
+ lastRx=Date.now();
+ if(type===0x20){if(phase!=="CONNACK"||b.length!==2){fail("Invalid CONNACK");return}if(b[1]!==0){fail("MQTT login rejected: "+b[1],b[1]!==3);return}phase="SUBACK";set("message","MQTT authenticated · subscribing");if(!send(subscribePacket()))fail("Subscription send failed");return}
+ if(type===0x90){if(phase!=="SUBACK"||b.length!==4||b[0]!==0||b[1]!==1||b[2]!==0||b[3]!==0){fail("Subscribe denied — check viewer permissions",true);return}clearTimeout(deadline);ready=true;phase="online";retryMs=2000;set("message","Secure MQTT · read only");connectionUI();logSample();draw();plot();return}
+ if(type===0xd0){lastPing=0;return}
  if((type&240)!==48||(type&6)!==0||b.length<2)return;
- const n=(b[0]<<8)|b[1];if(n>b.length-2)return;
- const topic=dec.decode(b.slice(2,2+n));if(!topics.includes(topic))return;
- try{const data=JSON.parse(dec.decode(b.slice(2+n)));if(!data||typeof data!=="object")return;
+ const n=(b[0]<<8)|b[1];if(n===0||n>b.length-2)return;const topic=dec.decode(b.slice(2,2+n));if(!topics.includes(topic))return;
+ let data;try{data=JSON.parse(dec.decode(b.slice(2+n)))}catch{return}if(!data||typeof data!=="object"||Array.isArray(data))return;
  if(topic===topics[0])online=data.online===true;
- else tele=data;
- draw()}catch{}
+ else if(finite(data.sent_at)){tele=data}
+ logSample();draw();plot();
 }
 function ingest(data){
- let incoming=new Uint8Array(data);if(buffer.length+incoming.length>65536){close("Packet too large");return}
- let a=new Uint8Array(buffer.length+incoming.length);a.set(buffer);a.set(incoming,buffer.length);buffer=a;
- while(buffer.length>=2){let n=0,m=1,i=1,d;
- do{if(i>=buffer.length)return;d=buffer[i++];n+=(d&127)*m;m*=128;if(i>5){close("Invalid MQTT packet");return}}while(d&128);
- if(n>65536){close("Packet too large");return}if(buffer.length<i+n)return;
- let t=buffer[0],body=buffer.slice(i,i+n);buffer=buffer.slice(i+n);receive(t,body);if(!ws)return;
- }
+ const incoming=new Uint8Array(data);if(buffer.length+incoming.length>65536){fail("Packet too large");return}
+ const a=new Uint8Array(buffer.length+incoming.length);a.set(buffer);a.set(incoming,buffer.length);buffer=a;
+ while(buffer.length>=2){let n=0,m=1,i=1,d;do{if(i>=buffer.length)return;d=buffer[i++];n+=(d&127)*m;m*=128;if(i>5||(i===5&&(d&128))){fail("Invalid MQTT length");return}}while(d&128);if(n>65536){fail("Packet too large");return}if(buffer.length<i+n)return;const t=buffer[0],body=buffer.slice(i,i+n);buffer=buffer.slice(i+n);receive(t,body);if(!ws)return}
 }
-$("form").addEventListener("submit",e=>{
- e.preventDefault();if(ws)return;let pass=$("pw").value, id="im6-view-"+Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>x.toString(16).padStart(2,"0")).join("");
- $("pw").value="";$("connect").disabled=true;$("disconnect").disabled=false;$("message").textContent="Connecting…";
- try{stage="WSS";let socket=new WebSocket(uri,["mqtt"]);ws=socket;socket.binaryType="arraybuffer";
- socket.onopen=()=>{if(ws!==socket)return;stage="CONNACK";$("message").textContent="WSS connected • authenticating MQTT";send(connectPacket(id,pass));pass="";ping=setInterval(()=>send(packet(192,[])),15000)};
- socket.onmessage=e=>{if(ws===socket)ingest(e.data)};
- socket.onerror=()=>{if(ws===socket)close("WSS connection failed")};
- socket.onclose=()=>{if(ws===socket)close("Disconnected — connect again")};
- deadline=setTimeout(()=>{if(ws===socket&&!ready)close("Connection timeout: "+stage)},15000);
- }catch{close("Browser could not open secure WebSocket")}
-});
-$("disconnect").onclick=()=>{send(packet(224,[]));close("Disconnected")};
-setInterval(draw,1000);draw();
-</script></html>
+function openSocket(retry=false){
+ if(!active||!secret)return;stopSocket();if(retry)++reconnects;phase="WSS";connectionUI();set("message","Connecting securely…");draw();
+ try{const id="im6-view-"+Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>x.toString(16).padStart(2,"0")).join("");const socket=new WebSocket(uri,["mqtt"]);ws=socket;socket.binaryType="arraybuffer";socket.onopen=()=>{if(ws!==socket)return;phase="CONNACK";set("message","WSS connected · authenticating");lastRx=Date.now();if(!send(connectPacket(id,secret))){fail("MQTT connect send failed");return}pingTimer=setInterval(()=>{if(ws!==socket)return;if(!ready)return;if(lastPing&&Date.now()-lastPing>10000){fail("MQTT heartbeat lost");return}if(!lastPing){lastPing=Date.now();if(!send(packet(0xc0,[])))fail("MQTT heartbeat send failed")}},12000)};
+ socket.onmessage=e=>{if(ws===socket)ingest(e.data)};socket.onerror=()=>{if(ws===socket)fail("WSS connection failed")};socket.onclose=()=>{if(ws===socket)fail("Connection closed")};deadline=setTimeout(()=>{if(ws===socket&&!ready)fail("Timeout: "+phase)},15000)
+ }catch{fail("Browser could not open secure WebSocket")}
+}
+$("form").addEventListener("submit",e=>{e.preventDefault();if(active)return;secret=$("pw").value;if(!secret)return;$("pw").value="";active=true;retryMs=2000;reconnects=0;history=[];lastLogged=0;openSocket()});
+$("disconnect").onclick=disconnect;
+for(const [id,seconds] of [["p15",900],["p60",3600]])$(id).onclick=()=>{range=seconds;$("p15").setAttribute("aria-pressed",String(range===900));$("p60").setAttribute("aria-pressed",String(range===3600));plot()};
+window.addEventListener("online",()=>{if(active&&!ws)openSocket(true)});document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(active&&!ws)openSocket(true);else if(ready&&Date.now()-lastRx>45000)fail("Resuming after background");draw();plot()}});
+window.addEventListener("resize",plot);setInterval(()=>{draw();plot()},1000);connectionUI();draw();plot();
+</script>
+</body></html>
