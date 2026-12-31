@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IM6 Solar • Cloud Monitor</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#0b1420;color:#e9f1fa}
+body{margin:0 auto;padding:20px;max-width:980px}h1{font-size:24px;margin:0}small,p{color:#a9bbce}header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:20px}
+form{display:flex;flex-wrap:wrap;gap:10px;margin:15px 0}input,button{padding:12px;border-radius:8px;border:1px solid #3a5163;font:inherit}input{background:#152435;flex:1;min-width:160px}button{background:#68dec0;color:#10251f;font-weight:700;cursor:pointer}button:disabled{opacity:.5}#disconnect{background:#253749;color:#fff}.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tile{padding:16px;background:#142334;border:1px solid #263b50;border-radius:14px}.label{font-size:13px;color:#aabbcc}.num{font-size:clamp(25px,5vw,42px);font-weight:700;letter-spacing:-1px;margin:8px 0;font-variant-numeric:tabular-nums}.unit{font-size:15px;color:#aabbcc}.sub{font-size:12px;color:#aabbcc}.solar{color:#ffd263}.grid{color:#ffa77b}.ev{color:#79b9ff}.home{color:#68dec0}h2{font-size:16px;margin-top:26px}#state{font-weight:bold;color:#ffd263}progress{width:100%;height:10px;accent-color:#68dec0}.energy .num{font-size:25px}footer{margin-top:20px;font-size:12px;color:#aec0d2}
+</style>
+<header><div><h1>IM6 SOLAR SURPLUS</h1><small>Remote monitor · READ ONLY · 9.9A / Dashboard fix 1</small></div><span id="state">DISCONNECTED</span></header>
+<form id="form" autocomplete="off"><input id="pw" type="password" placeholder="MQTT password (im6_viewer)" aria-label="Viewer password" required><button id="connect">Connect</button><button id="disconnect" type="button" disabled>Disconnect</button></form>
+<p id="message">กรอกรหัส MQTT ของ im6_viewer เท่านั้น ข้อมูลจะไม่ถูกบันทึกลงเครื่อง</p>
+<main id="main"></main>
+<footer>Grid + = Import, − = Export; near zero ±50 W เป็นเพียงค่าขณะวัด ไม่ใช่หลักฐานรับรอง Zero Export • พลังงานสะสมตั้งแต่เปิดเครื่องและไม่นับช่วงข้อมูลขาด • ไม่มีคำสั่งควบคุม EV</footer>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), enc=new TextEncoder(),dec=new TextDecoder();
+const topics=["im6/solar/status","im6/solar/telemetry"], uri="wss://le6161ed.aka.us-east-1.emqxsl.com:8084/mqtt";
+const cards=[["☀ Solar AC","solar_w","W","solar"],["↔ Grid / CT A","grid_w","W","grid"],["⌂ Home (qualified)","home_w","W","home"],["▣ EV / CT B","ev_w","W","ev"],["Shelly temperature","shelly_c","°C",""],["Grid current / 100 A","grid_a","A","grid"]];
+const energy=[["Solar AC","solar_kwh","kWh","solar"],["Grid import","import_kwh","kWh","grid"],["Grid export","export_kwh","kWh","home"],["EV AC","ev_kwh","kWh","ev"]];
+function tiles(list){return list.map(([label,k,u,c])=>'<article class="tile"><div class="label">'+label+'</div><div class="num '+c+'"><span id="'+k+'">—</span> <span class="unit">'+u+'</span></div>'+(k==="grid_a"?'<progress id="gauge" max="100" value="0"></progress>':'')+'</article>').join("")}
+$("main").innerHTML='<section class="tiles">'+tiles(cards)+'</section><h2>Energy · since boot</h2><section class="tiles energy">'+tiles(energy)+'</section><p id="details">รอข้อมูล</p>';
+const word=s=>{let a=enc.encode(s);if(a.length>65535)throw Error("Too long");return [a.length>>8,a.length&255,...a]};
+function packet(type,body){let n=body.length,r=[];do{let d=n%128;n=Math.floor(n/128);r.push(d|(n?128:0))}while(n);return new Uint8Array([type,...r,...body])}
+function connectPacket(id,pw){return packet(16,[...word("MQTT"),4,194,0,30,...word(id),...word("im6_viewer"),...word(pw)])}
+function subscribePacket(){return packet(130,[0,1,...word(topics[0]),0,...word(topics[1]),0])}
+let ws=null,buffer=new Uint8Array(),tele=null,online=false,ready=false,ping=0,deadline=0,stage="idle";
+function draw(){
+ let good=ready&&online&&tele&&Number.isFinite(tele.sent_at)&&Math.abs(Date.now()/1000-tele.sent_at)<30;
+ for(const [,k] of cards){let n=good&&tele.sample_valid?tele[k]:null;$(k).textContent=Number.isFinite(n)?n.toLocaleString("en-US",{maximumFractionDigits:k==="grid_a"||k==="shelly_c"?1:0}):"—"}
+ for(const [,k] of energy){let n=good?tele[k]:null;$(k).textContent=Number.isFinite(n)?n.toFixed(3):"—"}
+ $("gauge").value=good&&tele.sample_valid&&Number.isFinite(tele.grid_a)?Math.abs(tele.grid_a):0;
+ $("state").textContent=!ready?"DISCONNECTED":!online?"DEVICE OFFLINE":!good?"WAIT / STALE":tele.source;
+ $("details").textContent=good?"Updated "+new Date(tele.sent_at*1000).toLocaleString()+" · Pairs "+tele.pair_ok+"/"+tele.attempts+" · Near zero: "+(tele.near_zero_50w===true?"YES":tele.near_zero_50w===false?"NO":"—")+" · Reset "+tele.reset_reason:"รอข้อมูลสดจาก ESP32";
+}
+function close(reason){
+ clearInterval(ping);clearTimeout(deadline);let old=ws;ws=null;if(old)old.close();
+ ready=false;online=false;tele=null;stage="idle";buffer=new Uint8Array();$("connect").disabled=false;$("disconnect").disabled=true;$("message").textContent=reason;draw();
+}
+function send(a){if(ws&&ws.readyState===1)ws.send(a)}
+function receive(type,b){
+ if(type===0x20){if(b.length!==2||b[1]!==0){close("MQTT login rejected: "+b[1]);return}stage="SUBACK";$("message").textContent="MQTT authenticated • waiting for subscription";send(subscribePacket());return}
+ if(type===0x90){if(b.length!==4||b[0]!==0||b[1]!==1||b[2]!==0||b[3]!==0){close("Subscribe denied — check viewer authorization");return}clearTimeout(deadline);ready=true;stage="online";$("message").textContent="Connected • subscribed to two topics";draw();return}
+ if(type===0xD0)return;
+ if((type&240)!==48||(type&6)!==0||b.length<2)return;
+ const n=(b[0]<<8)|b[1];if(n>b.length-2)return;
+ const topic=dec.decode(b.slice(2,2+n));if(!topics.includes(topic))return;
+ try{const data=JSON.parse(dec.decode(b.slice(2+n)));if(!data||typeof data!=="object")return;
+ if(topic===topics[0])online=data.online===true;
+ else tele=data;
+ draw()}catch{}
+}
+function ingest(data){
+ let incoming=new Uint8Array(data);if(buffer.length+incoming.length>65536){close("Packet too large");return}
+ let a=new Uint8Array(buffer.length+incoming.length);a.set(buffer);a.set(incoming,buffer.length);buffer=a;
+ while(buffer.length>=2){let n=0,m=1,i=1,d;
+ do{if(i>=buffer.length)return;d=buffer[i++];n+=(d&127)*m;m*=128;if(i>5){close("Invalid MQTT packet");return}}while(d&128);
+ if(n>65536){close("Packet too large");return}if(buffer.length<i+n)return;
+ let t=buffer[0],body=buffer.slice(i,i+n);buffer=buffer.slice(i+n);receive(t,body);if(!ws)return;
+ }
+}
+$("form").addEventListener("submit",e=>{
+ e.preventDefault();if(ws)return;let pass=$("pw").value, id="im6-view-"+Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>x.toString(16).padStart(2,"0")).join("");
+ $("pw").value="";$("connect").disabled=true;$("disconnect").disabled=false;$("message").textContent="Connecting…";
+ try{stage="WSS";let socket=new WebSocket(uri,["mqtt"]);ws=socket;socket.binaryType="arraybuffer";
+ socket.onopen=()=>{if(ws!==socket)return;stage="CONNACK";$("message").textContent="WSS connected • authenticating MQTT";send(connectPacket(id,pass));pass="";ping=setInterval(()=>send(packet(192,[])),15000)};
+ socket.onmessage=e=>{if(ws===socket)ingest(e.data)};
+ socket.onerror=()=>{if(ws===socket)close("WSS connection failed")};
+ socket.onclose=()=>{if(ws===socket)close("Disconnected — connect again")};
+ deadline=setTimeout(()=>{if(ws===socket&&!ready)close("Connection timeout: "+stage)},15000);
+ }catch{close("Browser could not open secure WebSocket")}
+});
+$("disconnect").onclick=()=>{send(packet(224,[]));close("Disconnected")};
+setInterval(draw,1000);draw();
+</script></html>
